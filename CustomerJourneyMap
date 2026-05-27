@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grouped — Customer Journey Map</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green-fill: #EAF3DE; --green-border: #3B6D11; --green-text: #27500A;
+    --blue-fill: #E6F1FB; --blue-border: #185FA5; --blue-text: #0C447C;
+    --purple-fill: #EEEDFE; --purple-border: #534AB7; --purple-text: #3C3489;
+    --gray-fill: #F1EFE8; --gray-border: #5F5E5A; --gray-text: #444441;
+    --red-fill: #FCEBEB; --red-border: #A32D2D; --red-text: #791F1F;
+    --amber-fill: #FAEEDA; --amber-border: #854F0B; --amber-text: #633806;
+    --coral-fill: #FAECE7; --coral-border: #993C1D; --coral-text: #712B13;
+    --bg: #f8f7f4; --surface: #ffffff; --border: rgba(0,0,0,0.1);
+    --text-primary: #1a1a18; --text-secondary: #5f5e5a; --text-tertiary: #888780;
+    --radius: 8px; --radius-lg: 12px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text-primary); font-size: 14px; line-height: 1.5; }
+  header { padding: 24px 32px 0; }
+  header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  header p { font-size: 13px; color: var(--text-tertiary); margin-bottom: 16px; }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .controls { padding: 0 32px; margin: 16px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tab-group { display: flex; gap: 6px; }
+  .tab { padding: 6px 14px; border-radius: var(--radius); border: 0.5px solid var(--border); font-size: 13px; cursor: pointer; background: transparent; color: var(--text-secondary); transition: all 0.15s; font-family: inherit; }
+  .tab.active { background: var(--surface); color: var(--text-primary); border-color: rgba(0,0,0,0.25); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .divider { width: 1px; height: 28px; background: var(--border); margin: 0 4px; }
+  .filter-btn { padding: 5px 12px; border-radius: 20px; border: 0.5px solid var(--border); font-size: 12px; cursor: pointer; background: transparent; color: var(--text-secondary); transition: all 0.15s; font-family: inherit; }
+  .filter-btn.active { background: var(--surface); color: var(--text-primary); border-color: rgba(0,0,0,0.2); font-weight: 500; }
+  .content { padding: 0 32px 48px; }
+  .phase-block { margin-bottom: 20px; }
+  .phase-header { font-size: 11px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; padding: 0 2px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .card-channel { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; }
+  .items { display: flex; flex-direction: column; gap: 6px; }
+  .item { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; line-height: 1.45; color: var(--text-primary); }
+  .badge { flex-shrink: 0; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-top: 2px; white-space: nowrap; letter-spacing: 0.02em; }
+  .b-live { background: var(--green-fill); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .b-progress { background: var(--blue-fill); color: var(--blue-text); border: 0.5px solid var(--blue-border); }
+  .b-planned { background: var(--purple-fill); color: var(--purple-text); border: 0.5px solid var(--purple-border); }
+  .b-proposed { background: var(--gray-fill); color: var(--gray-text); border: 0.5px solid var(--gray-border); }
+  .b-gap { background: var(--red-fill); color: var(--red-text); border: 0.5px solid var(--red-border); }
+  .b-question { background: var(--amber-fill); color: var(--amber-text); border: 0.5px solid var(--amber-border); }
+  .b-needed { background: var(--coral-fill); color: var(--coral-text); border: 0.5px solid var(--coral-border); }
+  .empty { font-size: 13px; color: var(--text-tertiary); padding: 32px; text-align: center; }
+  .pain .item { color: #791F1F; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Grouped — Customer Journey Map</h1>
+  <p>Artist · Fan · Hybrid journeys &nbsp;·&nbsp; May 2026 &nbsp;·&nbsp; Source: CJM v5</p>
+  <div class="legend">
+    <div class="leg"><div class="leg-dot" style="background:#639922;border:1px solid #3B6D11"></div>Live</div>
+    <div class="leg"><div class="leg-dot" style="background:#185FA5;border:1px solid #0C447C"></div>In progress</div>
+    <div class="leg"><div class="leg-dot" style="background:#534AB7;border:1px solid #3C3489"></div>Planned</div>
+    <div class="leg"><div class="leg-dot" style="background:#888780;border:1px solid #5F5E5A"></div>Proposed</div>
+    <div class="leg"><div class="leg-dot" style="background:#E24B4A;border:1px solid #A32D2D"></div>Gap</div>
+    <div class="leg"><div class="leg-dot" style="background:#BA7517;border:1px solid #854F0B"></div>Open question</div>
+    <div class="leg"><div class="leg-dot" style="background:#D85A30;border:1px solid #993C1D"></div>Needed now</div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="tab-group" id="journey-tabs">
+    <button class="tab active" onclick="switchJourney('artist',this)">Artist journey</button>
+    <button class="tab" onclick="switchJourney('fan',this)">Fan journey</button>
+    <button class="tab" onclick="switchJourney('hybrid',this)">Hybrid journey</button>
+  </div>
+  <div class="divider"></div>
+  <div class="tab-group" id="view-tabs">
+    <button class="filter-btn active" onclick="switchView('touchpoints',this)">Touchpoints</button>
+    <button class="filter-btn" onclick="switchView('pain',this)">Pain points</button>
+    <button class="filter-btn" onclick="switchView('projects',this)">Projects</button>
+    <button class="filter-btn" onclick="switchView('kpis',this)">KPIs</button>
+    <button class="filter-btn" onclick="switchView('goals',this)">Goals</button>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const DATA = {
+  artist: {
+    phases: [
+      { name: "1. Awareness", channels: [
+        { name: "Direct (TAC) — Tim's outreach, HQ visits, events, QR codes",
+          touchpoints: ["[LIVE] Tim's 1:1 conversations","[LIVE] HQ visits","[IN PROGRESS] Unique QR codes with UTM (Tim)","[IN PROGRESS] Artist Team-led pre-signup conversations","[PLANNED] First event scheduled June 2026","[PLANNED] offline_attributions collection (Eng + Data)","[PROPOSED] Tim call framework / Loom recording (CS)"],
+          pain: ["TAC activity not visible in reports — no attribution to follow-up actions","Reliance on Tim's bandwidth is a single-point-of-failure (identified May 15)","Until QR codes ship, offline → online attribution remains opaque","Artist Team ramp-up takes time — capturing Tim's talk track is critical"],
+          projects: ["[LIVE] HQ visitor tracking via Rose's Google Calendar (May 15)","[IN PROGRESS] Unique QR codes with UTM (Tim)","[IN PROGRESS] ROI tracker for events/outreach (Yugie)","[IN PROGRESS] Artist Team buildout (Tim)","[PLANNED] offline_attributions collection (Eng + Data)","[PROPOSED] Tim call framework / Loom recording (CS)"],
+          kpis: ["[IN PROGRESS] TAC signups","[IN PROGRESS] HQ visitor signups","[PLANNED] ROI per event/outreach","[PLANNED] TAC contribution to activation"],
+          goals: ["Drive high-intent signups via personal outreach","Measure offline → online contribution","Scale Tim's pipeline through the Artist Team","Reduce single-point dependence on Tim"] },
+        { name: "Word of Mouth — Referrals, press mentions, industry chatter",
+          touchpoints: ["[LIVE] Existing artists' informal recommendations","[LIVE] Industry newsletters & podcast/press mentions","[PLANNED] Structured case study / testimonial pipeline (Growth)","[PROPOSED] Tracked artist referral link for top artists (CS)","[PROPOSED] Lightweight referral incentive — free month or early access (Tim decision)"],
+          pain: ["Word of mouth is the dominant channel but invisible — can't identify which artists drive signups","No incentive mechanism to encourage referrals"],
+          projects: ["[LIVE] No live programme — existing referral system is unstructured","[PLANNED] Case study / testimonial pipeline (Growth)","[PROPOSED] Tracked artist referral link for top artists (CS)","[PROPOSED] Referral incentive (Tim decision)"],
+          kpis: ["[IN PROGRESS] Press mentions","[PLANNED] % new signups from referral","[PLANNED] Referrals per active artist","[GAP] Referral source breakdown"],
+          goals: ["Sustain organic peer-to-peer awareness","Identify top 3–5 referring artists and reward / spotlight them"] },
+        { name: "Organic Social & Paid — Instagram, TikTok, Twitter/X, paid social/search",
+          touchpoints: ["[LIVE] Grouped IG/TikTok organic feed","[LIVE] UGC from existing artists","[LIVE] Paid ad creative + grouped.com landing page","[PLANNED] Repositioned messaging across IG/TikTok (Stephanie + Tim)","[PLANNED] A/B-tested ad creative biweekly (Growth)","[PLANNED] Redesigned landing page hero copy (Growth)","[PROPOSED] Creator partnerships"],
+          pain: ["Differentiation vs Patreon / Discord / Substack is unclear","First-time viewers don't understand what Grouped is for","Channel just launched ~2 weeks ago — performance data thin","Landing page is text-heavy and doesn't answer 'why Grouped'"],
+          projects: ["[IN PROGRESS] Cleaned PostHog custom view for referral sources (Yugie)","[PLANNED] Biweekly creative refresh (Growth)","[PLANNED] Landing page A/B (Growth)","[PLANNED] Reposition messaging (Stephanie + Tim)"],
+          kpis: ["[LIVE] Social reach & impressions, engagement rate, CPA, ROAS","[PLANNED] Activated-artist ROAS (not just signup ROAS)","[PLANNED] Landing page conversion rate by ad source"],
+          goals: ["Drive qualified artist traffic to grouped.com","Sharpen positioning as 'the space for raw, unpolished content'","Reach activated-artist ROAS positivity"] }
+      ]},
+      { name: "2. Consideration", channels: [
+        { name: "Direct with Tim + Owned Web — 1:1 pre-signup conversations, grouped.com",
+          touchpoints: ["[LIVE] Tim's 1:1 pre-signup conversations + text/DM follow-up","[LIVE] grouped.com pricing, features, written FAQ","[IN PROGRESS] Visual one-sheets (Tim)","[PLANNED] 60–90s demo video (Tim)","[PLANNED] Reposition messaging (Stephanie + Tim)","[PROPOSED] Pre-signup Best Practices one-pager (CS)","[PROPOSED] Artist case study one-pagers (CS — SonReal & Mike as first subjects)"],
+          pain: ["Doesn't scale — bottlenecked on Tim","No record of which objections come up most","Website doesn't carry the conversion load — most signups come from Tim, not the site","Text-heavy decks don't communicate value quickly"],
+          projects: ["[LIVE] Tim's 1:1 conversations","[IN PROGRESS] Artist Team handover plan (Tim)","[IN PROGRESS] Visual one-sheets (Tim)","[PROPOSED] Tim call framework / talk track (CS)","[PROPOSED] Loom recording of Tim's pitch (CS)","[PLANNED] 60–90s demo video (Tim)"],
+          kpis: ["[LIVE] Signup conversion rate, pricing-page → signup conversion","[PLANNED] Demo video completion rate","[PLANNED] Self-serve signup share (no Tim contact)","[GAP] Consideration → signup conversion rate from Tim's pipeline"],
+          goals: ["Convert high-intent artists already warmed up via personal connection","Reduce reliance on Tim — make site self-sufficient","60–90s demo drives measurable signup lift"] },
+        { name: "Pre-signup CS — Intercom chat, support@ email",
+          touchpoints: ["[LIVE] Intercom pre-signup widget","[LIVE] support@ email","[IN PROGRESS] ManyChat Intercom popup (Steph + Davi)","[PLANNED] Intercom automated pre-signup prompts (scroll-without-conversion)","[PROPOSED] Pre-signup Best Practices one-pager (CS)"],
+          pain: ["Repeat questions surface that the site should already answer","High pre-signup chat volume = website failure, not a sales win","Currently bottlenecked on manual reply"],
+          projects: ["[LIVE] Intercom pre-signup widget + support@ email + ManyChat help article","[IN PROGRESS] ManyChat Intercom popup (Steph + Davi)","[PLANNED] Intercom automated pre-signup prompts (Tim + CS)"],
+          kpis: ["[LIVE] Pre-signup chat volume","[LIVE] Pre-signup chat resolution rate","[LIVE] Abandoned-checkout count","[PLANNED] Auto-prompt engagement rate"],
+          goals: ["Address objections so pre-signup chat volume trends down","Move from manual to assisted — Intercom handles repeat questions"] }
+      ]},
+      { name: "3. Onboarding", channels: [
+        { name: "Owned Product — Onboarding Flow (5-step checklist, group setup)",
+          touchpoints: ["[LIVE] In-app onboarding checklist (5 steps: Customize Invite Page → Personalize Welcome Email → Create First Post → Create Media Playlists → Pin Discussion Post)","[LIVE] Group setup pages, email verification, swap composer","[IN PROGRESS] Checklist closing bug recording (Yugie)","[PLANNED] Checklist step tracking in PostHog (Yugie)","[PLANNED] groups.hardLaunchedAt timestamp (Eng)","[PROPOSED] Differentiated onboarding paths per artist type (CS)"],
+          pain: ["Onboarding checklist sometimes closes on users (bug) — completion tracking unreliable until fixed","Blank-page problem before fans arrive","Unclear what to post first for guided artists","[NEEDED NOW] Fix the checklist closing bug"],
+          projects: ["[LIVE] 5-step onboarding checklist + ManyChat affiliate code + ManyChat help article","[IN PROGRESS] Checklist closing bug recording (Yugie)","[PLANNED] Checklist step tracking in PostHog (Yugie)","[PLANNED] groups.hardLaunchedAt timestamp (Eng)","[PROPOSED] Differentiated onboarding paths per artist type (CS)"],
+          kpis: ["[LIVE] Initial Activation Rate, Hard-launched Groups, Swaps Published, 10 fans within 7 days","[LIVE] Time to first post / first fan, Email verification rate","[PLANNED] Onboarding checklist completion rate per step","[PLANNED] CS-touch share by archetype"],
+          goals: ["Initial Activation (hard-launch OR swap published) within first week","'Officially launched' = 10 fans within 7 days","Reduce high-touch share as self-serve paths improve"] },
+        { name: "Owned Email & CS High-Touch — Day 0 welcome, Best Practices, strategy calls",
+          touchpoints: ["[LIVE] Day 0 welcome email","[LIVE] Kilmer's Community Best Practices doc (reactive)","[LIVE] ManyChat help article","[LIVE] Kilmer strategy calls + Jgriff design consultations + HQ in-person onboarding","[IN PROGRESS] Drip campaign for non-launchers (Tim + CS)","[IN PROGRESS] ManyChat Intercom popup (Steph + Davi)","[PLANNED] Best Practices doc as standard onboarding send (CS)","[PLANNED] Day 3 / Day 7 check-in templates"],
+          pain: ["Best Practices doc is most asked-for resource but reactive — every artist asks separately","High-touch onboarding is highest-effort and doesn't scale","CS bandwidth limits","Drip campaign must feel personal, not automated-spam (May 15: individualized over automation)"],
+          projects: ["[LIVE] Day 0 welcome email + Best Practices guide (reactive) + ManyChat help article","[IN PROGRESS] Drip campaign for non-launchers (Tim + CS)","[IN PROGRESS] ManyChat Intercom popup (Steph + Davi)","[PLANNED] Best Practices as standard onboarding send (CS)","[LIVE] Kilmer strategy calls + Jgriff design consultations + HQ in-person onboarding","[PROPOSED] Artist-type classification at signup (CS)","[PROPOSED] Per-archetype CS routing (CS)"],
+          kpis: ["[LIVE] Day-7 retention, % signups reaching Initial Activation within 7 days, email open & reply rates","[IN PROGRESS] Strategy-call → activation rate, HQ-onboarded artist 30-day retention","[PLANNED] Best Practices doc engagement rate, drip campaign signup-to-launch conversion"],
+          goals: ["Get every signup to Initial Activation","Concentrate high-touch on highest-LTV artists","Move guided artists toward self-serve over time"] }
+      ]},
+      { name: "4. Growth", channels: [
+        { name: "Owned Product — Content & Monetization (posts, swaps, bulk email, ManyChat)",
+          touchpoints: ["[LIVE] Posts composer, swap composer, bulk email tool, promo/coupon tool, ManyChat affiliate","[LIVE] Live sessions feature (inactive since Nov 2024)","[IN PROGRESS] New feed and media player (Eng)","[IN PROGRESS] Weekly artist activity report to Slack (Yugie)","[IN PROGRESS] Posting frequency dashboard (Yugie)","[PLANNED] Success templates (Tim + CS)","[PLANNED] post_created PostHog event (Eng)","[PROPOSED] Dedicated Slack channel for top active artists (Tim + Seth)","[NEEDED NOW] Priority outreach to 8 named churn-risk groups (Tim + CS)"],
+          pain: ["MAY 2026 (MongoDB): 263 active groups — only 83 posted in May, 114 in April","120 groups posted only 1–2 times ever — never gained momentum after onboarding","40 groups went quiet after being active","post_created PostHog event missing — posting frequency blind in PostHog","[NEEDED NOW] Priority outreach to 8 named churn-risk groups"],
+          projects: ["[LIVE] Posts/swaps/bulk email composer + ManyChat affiliate","[IN PROGRESS] Weekly artist activity report to Slack (Yugie)","[IN PROGRESS] Posting frequency dashboard (Yugie)","[IN PROGRESS] New feed and media player (Eng)","[PLANNED] Proactive churn signal (50+ members, 15d no posts) (Yugie)","[PLANNED] Success templates (Tim + CS)","[PLANNED] post_created PostHog event (Eng)","[PROPOSED] Dedicated Slack for active artists (Tim + Seth)","[NEEDED NOW] 8 churn-risk groups: SonSquad, The Cabin, JB Potato Army, Only Steves, Interstellar, The Oasis, First Rodeo Racing, BOB'S WORLD (Tim + CS)"],
+          kpis: ["[LIVE] Primary Activation (Group / Swap / Total), MAA Tier 1, Posts per artist/week","[LIVE] Artists with 10+ Paying Fans MoM, Artist GMV, Signup → Primary conversion","[IN PROGRESS] Weekly artist activity report, posting frequency dashboard","[PLANNED] post_created PostHog event"],
+          goals: ["Minimum 3 posts/month per group (value floor)","Target 2 posts/week (May 15 alignment)","Reduce the 120-group long-tail","Move 40 quiet-after-active groups back to active"] },
+        { name: "Artist-Driven External Promotion — Artist's own IG/TikTok/Twitter, share links",
+          touchpoints: ["[LIVE] Artist's own social channels, share-links from Grouped to external, ManyChat (affiliate code)","[PLANNED] Tracked share-links with UTM (Growth + Data)","[PROPOSED] Share-asset library for artists (Growth)","[PROPOSED] onlysteves / top-traffic Group case study (CS)"],
+          pain: ["Currently invisible — can't see artists promoting externally","onlysteves: 13,043 unique visitors vs jaredbenjamin: 2,820 — heavy concentration risk, one Group is 4–5x the next closest","Until tracked share-links ship, attribution of external promotion remains opaque"],
+          projects: ["[LIVE] ManyChat affiliate + share-link generation (untracked)","[PLANNED] Track external promotion via UTM (Growth + Data)","[PROPOSED] Share-asset library (Growth)","[PROPOSED] onlysteves / top-traffic Group case study (CS)"],
+          kpis: ["[LIVE] Fan Group Joins (period), Fan Signups (Swaps), PostHog Group-page traffic","[PLANNED] % of fan joins attributable to external promotion","[PLANNED] Share-link CTR per artist"],
+          goals: ["Drive fan acquisition via artist-driven promotion","Measure which artists / channels drive the most fan traffic","Equip more artists to do what onlysteves does"] }
+      ]},
+      { name: "5. Retention", channels: [
+        { name: "Owned Product — Group Health (group dashboard, retention dashboard)",
+          touchpoints: ["[LIVE] Grouped platform, group dashboard, subscription/paid tier configuration","[IN PROGRESS] Artist retention document (Tim)","[IN PROGRESS] New feed and media player (Eng)","[PLANNED] Retention dashboard for high-value / at-risk artists (Yugie)","[PLANNED] Proactive churn signal (50+ members, 15d no posts) (Yugie)","[NEEDED NOW] Priority outreach to 8 named churn-risk groups (Tim + CS)"],
+          pain: ["Primary churn driver per CS: artists cite lack of fan engagement / not enough fans","Retention is downstream of growth — if Phase 4 fails, Phase 5 fails","Growth plateau + uncertainty about what to do next + technical issues eroding trust"],
+          projects: ["[LIVE] Group dashboard + subscription management","[IN PROGRESS] Artist retention document (Tim)","[IN PROGRESS] New feed and media player (Eng)","[PLANNED] Retention dashboard (Yugie)","[PLANNED] Proactive churn signal (50+ members, 15d) (Yugie)","[NEEDED NOW] Priority outreach to 8 named churn-risk groups (Tim + CS)"],
+          kpis: ["[LIVE] Monthly artist retention, Artist churn rate, MRR growth per artist","[LIVE] Paying Fans (period), ARPPU, 14-day inactivity risk","[PLANNED] 50+ member groups inactive 15+ days","[PLANNED] Per-archetype retention rate, re-engagement rate post-outreach"],
+          goals: ["Improve monthly artist retention","Sustain ARPPU at $9.50–$10 band","Reduce churn via proactive intervention before subscription cancellation"] },
+        { name: "Owned Email & CS — Monthly reports, check-ins, individualized outreach",
+          touchpoints: ["[LIVE] CS DM / Intercom + 1:1 calls + individualized outreach to fizzled artists","[LIVE] Stripe cancellation tracking","[IN PROGRESS] List of artists with no recent posts sent to Tim weekly (Yugie)","[IN PROGRESS] Artist retention document (Tim)","[PLANNED] Monthly artist report email (CS + Data)","[PLANNED] Scheduled proactive check-ins"],
+          pain: ["Monthly artist report NOT being sent today — was aspirational in v2 CJM, CS confirmed not real","CS check-ins are reactive only, not consistent","CS capacity not keeping up with rising at-risk artist volume"],
+          projects: ["[LIVE] Reactive CS check-ins + Stripe cancellation tracking","[IN PROGRESS] Inactive-posting artist list to Tim (Yugie)","[IN PROGRESS] Artist retention document (Tim)","[PLANNED] Monthly artist report email (CS + Data)","[PLANNED] Proactive check-in schedule","[PROPOSED] Answer open questions for Tim from CS"],
+          kpis: ["[LIVE] Stripe subscription cancellation events","[PLANNED] Re-engagement rate post-outreach","[PLANNED] Monthly report open rate","[GAP] % at-risk artists contacted within X days"],
+          goals: ["Re-engage at-risk artists 1:1 — individualized, not automated (May 15)","Reduce churn before subscription cancellation","Establish a regular cadence of artist-facing performance reporting"] }
+      ]},
+      { name: "6. Advocacy", channels: [
+        { name: "Referrals, Champions & Advisory — Referral program, artist advisory, press, case studies",
+          touchpoints: ["[LIVE] Referral codes in backend (unstructured)","[LIVE] Spontaneous artist-to-artist referrals (untracked)","[LIVE] Artist's external social / press / podcasts","[PLANNED] Tracked artist referral links with UTM (CS)","[PROPOSED] In-product referral surfacing, lightweight incentive","[PROPOSED] Artist Advisory group — Mike (Only Steves) is the obvious first candidate per CS","[PROPOSED] Case study / testimonial process","[OPEN QUESTION] Joel Gertis-suggested monthly best-practices calls (Stephanie to follow up)"],
+          pain: ["Backend exists but no measurement, no in-product surfacing, no clear incentive","Public promotion can feel off-brand to artist's own audience","No consistent case-study pipeline, no formal advisory cohort"],
+          projects: ["[LIVE] Referral program in backend (unstructured)","[PLANNED] UTM tagging audit","[PROPOSED] Tracked artist referral link for top artists (CS)","[PROPOSED] Referral incentive (Tim decision)","[PROPOSED] Artist Advisory Group (Tim + Stephanie, Mike as first invitee)","[PROPOSED] Case study / testimonial pipeline (CS)","[OPEN QUESTION] Joel Gertis monthly call concept (Stephanie to follow up)"],
+          kpis: ["[PLANNED] Referrals per active artist","[PLANNED] Referred-artist activation rate","[IN PROGRESS] Press mentions","[PLANNED] Testimonials published, advisory group participation, case studies published per quarter","[GAP] Referrals per active artist, % new signups from referral"],
+          goals: ["Referrals drive a meaningful share of new signups","Formal Artist Advisory group with cadence","Structured case study pipeline producing 1–2 stories per quarter"] }
+      ]}
+    ]
+  },
+  fan: {
+    phases: [
+      { name: "1. Discovery", channels: [
+        { name: "Earned — Artist-driven (social posts, link in bio, word of mouth, email)",
+          touchpoints: ["[LIVE] Artist social posts promoting their Group, link in bio, word of mouth from other fans, artist email","[PLANNED] Tracked share-links with UTM (Growth + Data)","[PROPOSED] Fan-facing 'what is Grouped' landing page (Product)","[PROPOSED] Share assets for artists (Growth)"],
+          pain: ["Fan doesn't know what Grouped is or why it's different from following on Instagram","Value prop unclear — what do they actually get?","Trust issues with a platform they've never heard of","PostHog May 2026: onlysteves 13,043 unique visitors vs jaredbenjamin 2,820 — traffic concentration risk"],
+          projects: ["[LIVE] Group page traffic tracking (PostHog)","[LIVE] Link in bio (artist-managed)","[PLANNED] Tracked share-links with UTM (Growth + Data)","[PROPOSED] Fan-facing landing page (Product)","[PROPOSED] Share-asset library (Growth)"],
+          kpis: ["[LIVE] New sessions on artist Group pages","[LIVE] Traffic source breakdown, Group page CTR","[PLANNED] UTM-driven source attribution"],
+          goals: ["Drive qualified fan traffic to artist Group pages","Build awareness of Grouped as a fan destination","Diversify traffic beyond the top 1–2 Groups"] }
+      ]},
+      { name: "2. Consideration", channels: [
+        { name: "Owned Web — Group Page (public page, locked content previews, tier descriptions, pricing)",
+          touchpoints: ["[LIVE] Public Group page, membership tier descriptions and pricing, locked content previews (partial)","[PROPOSED] Improved content previews (Product)","[PROPOSED] Visible active-member count and recent activity on Group pages (Product)","[OPEN QUESTION] Free tier or trial period exploration (Tim + Stephanie)"],
+          pain: ["Can't see enough content to know if it's worth paying for","Tier pricing feels unclear or unjustified","Group looks inactive or empty (120 groups with 1–2 posts ever)","No free trial or low-commitment entry"],
+          projects: ["[LIVE] Group page with tier descriptions","[LIVE] Locked content previews (partial)","[PROPOSED] Improved content previews (Product)","[PROPOSED] Active member surfacing (Product)","[OPEN QUESTION] Free tier / trial (Tim + Stephanie)"],
+          kpis: ["[LIVE] Group page visit → signup conversion rate","[LIVE] Time spent on Group page before signup","[PLANNED] Conversion lift from content previews"],
+          goals: ["Convert Group page visitors to signups or paying members","Reduce time between first visit and first payment"] }
+      ]},
+      { name: "3. Joining", channels: [
+        { name: "Owned Product — Signup & Checkout (signup form, checkout, payment, confirmation)",
+          touchpoints: ["[LIVE] Signup form, membership tier selection, payment screen, payment success page, welcome email","[PLANNED] Loading/processing state on Pay button (Eng)","[PLANNED] Abandoned checkout email/push 30–60 min after URL open without completion (CS + Eng)","[PLANNED] Mobile-optimized checkout (Product)","[PLANNED] Refreshed JWT token expiry window (Eng)","[PLANNED] payment_succeeded backend event (Eng)","[PLANNED] UTM tagging on all outbound links (CS + Growth)"],
+          pain: ["CHECKOUT DATA May 2026: 87.3% of fans who reach checkout do NOT complete payment","Only 1.1% return and convert later — 98.9% are truly lost","90% of sessions arrive via direct tokenized link with NO UTM","No saved payment method, no loading indicator on Pay (dead clicks increasing)","Mobile-unoptimized — Gmail Android is a known entry point","Checkout volume declined ~40% over Feb–May 2026"],
+          projects: ["[LIVE] Signup + checkout flow","[LIVE] PostHog drop-off analysis (May 2026 — DONE)","[PLANNED] Loading state on Pay button (Eng)","[PLANNED] Abandoned checkout recovery (CS + Eng)","[PLANNED] Mobile checkout optimization (Product)","[PLANNED] JWT token audit (Eng)","[PLANNED] payment_succeeded backend event (Eng)","[PLANNED] UTM tagging on all outbound links (CS + Growth)"],
+          kpis: ["[LIVE] Checkout drop-off rate (87.3%), deferred conversion rate (1.1%)","[LIVE] Mobile vs desktop completion, dead click rate on checkout screen","[PLANNED] Checkout screen → payment complete conversion rate","[PLANNED] Accurate conversion via payment_succeeded"],
+          goals: ["Lift checkout completion rate by fixing 4 friction points:","Loading state · Mobile UX · JWT expiry · Abandoned recovery"] }
+      ]},
+      { name: "4. Engagement", channels: [
+        { name: "In-Group Experience & Comms (feed, locked content, forum, push/email)",
+          touchpoints: ["[LIVE] Group feed, locked content (audio/video/posts), live streaming (inactive since Nov 2024), forum, media library","[LIVE] Mobile push, email digest, artist DMs","[IN PROGRESS] New feed and media player (Eng)","[PROPOSED] Audio loading state (Eng)","[PROPOSED] Notification preference controls (Product)","[PROPOSED] 'New since your last visit' indicator (Product)","[OPEN QUESTION] Live sessions feature status confirmation (Tim + Eng)"],
+          pain: ["Audio doesn't play immediately on mobile data — no loading indicator so fans think it's broken (tap Play → silence → song plays 30–60s later)","Notification frequency too high or too low for some fans — no preferences controls","Hard to discover older content"],
+          projects: ["[LIVE] Group feed / locked content / forum / media library","[IN PROGRESS] New feed and media player (Eng)","[PROPOSED] Audio loading state (Eng)","[PROPOSED] Notification preferences (Product)","[PROPOSED] 'New since last visit' indicator (Product)","[OPEN QUESTION] Live sessions feature status confirmation (Tim + Eng)"],
+          kpis: ["[LIVE] Monthly active fans per Group","[LIVE] Content engagement rate — views vs reactions/comments","[PLANNED] Audio playback success rate (no dead taps)","[PLANNED] Per-fan notification preference uptake"],
+          goals: ["Fan visits Group at least 2x per week","Fan engages (not just views) content","Lift push open rate, reduce unsubscribe rate"] }
+      ]},
+      { name: "5. Retention", channels: [
+        { name: "Owned Comms — Renewal (renewal email, tokenized URL, abandoned renewal flow)",
+          touchpoints: ["[LIVE] Renewal email, tokenized checkout URL, payment screen, payment success confirmation","[LIVE] Stripe payment-failure tracking","[PLANNED] Extended / refreshed token expiry (Eng)","[PLANNED] Abandoned renewal follow-up (CS + Eng)","[PLANNED] UTM tagging on all renewal links (CS + Growth)","[PLANNED] payment_succeeded backend event (Eng)","[PROPOSED] Value-reminder content in renewal email before Pay button (CS)"],
+          pain: ["Same 87.3% drop-off pattern as initial checkout","Checkout volume declined ~40% over Feb–May 2026","Renewal link arrives cold — no reminder of what they're paying for","Token expiry may be too short, no re-engagement path","90% of renewal sessions arrive via direct tokenized link with NO UTM"],
+          projects: ["[LIVE] Renewal email + push + tokenized URL","[LIVE] Stripe payment-failure tracking","[PLANNED] JWT token expiry audit (Eng)","[PLANNED] Abandoned renewal follow-up (CS + Eng)","[PLANNED] UTM tagging on renewal links (CS + Growth)","[PLANNED] payment_succeeded backend event (Eng)","[PROPOSED] Renewal email value-reminder content (CS)"],
+          kpis: ["[LIVE] Renewal checkout drop-off rate","[LIVE] Involuntary churn from payment failure","[PLANNED] Monthly fan renewal rate","[PLANNED] Abandoned-renewal recovery rate"],
+          goals: ["Monthly fan renewal rate above target","Reduce involuntary churn from payment failure or link expiry","Lift renewal completion by adding value reminder, recovery path, and accurate attribution"] }
+      ]},
+      { name: "6. Advocacy", channels: [
+        { name: "Earned & In-Group Advocacy (word of mouth, fan social, forum, referral)",
+          touchpoints: ["[LIVE] Word of mouth, fan's social media, artist shoutouts to top fans","[LIVE] Group forum, reactions and comments","[PROPOSED] Shareable content links with rich preview (Product)","[PROPOSED] Fan referral programme with incentive (Growth + CS)","[PROPOSED] Top-fan recognition / spotlight (Product + CS)","[PROPOSED] Early-access cohorts for highly engaged fans (CS)"],
+          pain: ["Shared content links lead to a paywall with no preview — kills conversion from referral","Fans protective of their own audience — no structured incentive to refer","No recognition mechanism for top fans — advocacy is implicit"],
+          projects: ["[LIVE] Existing share links (no preview, no tracking)","[PROPOSED] Shareable content with rich preview (Product)","[PROPOSED] Fan referral programme (Growth + CS)","[LIVE] Forum / reactions","[PROPOSED] Top-fan recognition (Product + CS)","[PROPOSED] Early-access cohort pilot (CS)"],
+          kpis: ["[LIVE] Forum activity per Group, top-fan engagement count","[PLANNED] Top-fan recognition uptake","[GAP] % of new fan signups from referral","[GAP] Referrals per active fan"],
+          goals: ["Fan referrals drive X% of new Group signups","Deepen advocacy within the community","Convert top fans into platform-level evangelists"] }
+      ]}
+    ]
+  },
+  hybrid: {
+    phases: [
+      { name: "1–2. Awareness & Discovery", channels: [
+        { name: "Artist becomes a fan — same-genre exploration & cross-genre curiosity",
+          touchpoints: ["[LIVE] User already signed up as artist + hard-launched on their own group","[LIVE] Artist visits another artist's group page, reads their pricing, reviews posts","[PLANNED] User type classification visible in admin reports (Data + Eng, per PRD §7.5)","[PLANNED] Crossover-date column (Data + Eng)","[PROPOSED] Same-genre / cross-genre dimension (depends on genre schema — PRD §18)","[OPEN QUESTION] Genre schema decision (PRD §18 — schema add / repurpose existing fields / Notion manual tagging)"],
+          pain: ["Can't yet identify hybrids — no classification logic in production","Can't yet predict who is about to cross over","Without genre data, can't distinguish same-genre research from genuine fandom","Intent is hard to infer from behavior alone"],
+          projects: ["[PLANNED] User type classification aggregation (Data + Eng, per PRD §7.5)","[PLANNED] Crossover date column (Data + Eng)","[PROPOSED] Hybrid filter logic (PRD v2.0, not yet built)","[PROPOSED] Same-genre / cross-genre dimension (depends on genre schema)","[OPEN QUESTION] Genre schema decision (PRD §18)"],
+          kpis: ["[PLANNED] % of artists with zero fan activity on other creators (baseline)","[PLANNED] Artist → hybrid emergence rate per month","[PLANNED] Time from signup to first fan-action on another creator","[PLANNED] Crossover intensity — count of other artists engaged with"],
+          goals: ["Understand the artist baseline before any crossover","Compute artist baseline vs hybrid emergence rate month-over-month","Identify what triggers an artist to start consuming another artist's content"] }
+      ]},
+      { name: "3–4. Light Fan Activity & Paying", channels: [
+        { name: "Engagement & monetary signal (reactions, comments, swap participation, subscriptions, tips)",
+          touchpoints: ["[LIVE] Joins another artist's group (free tier), reacts/comments on posts, participates in a swap as a fan","[LIVE] Subscribes to another artist's paid tier, tips them, buys a paid post or media","[PLANNED] Hybrid badge / visual flag on artist tables in admin reports (Eng + Design, per PRD)","[PLANNED] Surface monetary hybrids in admin (Data + Eng, per PRD §7.5)"],
+          pain: ["Activity is genuine but lightweight — hard to know intent (research vs genuine interest)","Engagement-only signal alone may overcount research behavior — needs combining with monetary signal","Strongest crossover signal (monetary) is easy to miss in reports today","Until classification ships, this segment isn't visible to leadership"],
+          projects: ["[LIVE] No live hybrid tracking (engagement or monetary)","[PLANNED] Hybrid badge / visual flag in admin reports (Eng + Design, per PRD)","[PLANNED] Surface monetary hybrids in admin (Data + Eng, per PRD §7.5)"],
+          kpis: ["[PLANNED] Hybrids — light fan activity only","[PLANNED] # of other artists engaged with","[PLANNED] Hybrids with monetary fan activity","[PLANNED] $ spent by hybrids on other artists, tips / paid posts purchased"],
+          goals: ["Track and surface hybrid behavior visibly in reports","Identify light-fan hybrids that may convert to monetary hybrids","Use monetary-hybrid subset as candidates for Artist Advisory group, partnership programs, case studies"] }
+      ]},
+      { name: "5–6. Retention & Advocacy", channels: [
+        { name: "Sustained crossover & cross-artist championing",
+          touchpoints: ["[LIVE] Continues fan-side activity on other creators across multiple months (or drops back to artist-only)","[LIVE] Tags another Grouped artist on external social, sends fans to them","[PLANNED] Monthly hybrid status surfaced as a cohort dimension in admin (Data + Eng, per PRD §10)","[PLANNED] Hybrid attribution in referral tracking (Data)","[PROPOSED] Artist Advisory group with hybrid representation (Tim + Stephanie)"],
+          pain: ["Need to track hybrid status over time, not just point-in-time — cohort-month storage adds Data complexity","Hybrid advocacy currently invisible to Grouped — external promotion not tracked","Artist Advisory doesn't exist yet"],
+          projects: ["[LIVE] No live cohort tracking","[PLANNED] Cohort-month hybrid tracking (Data + Eng, per PRD §10)","[PLANNED] Hybrid attribution in referral tracking (Data)","[PLANNED] Track promotion of Grouped on artists' external channels (Growth + Data)","[PROPOSED] Artist Advisory Group (Tim + Stephanie — see Artist Phase 6)"],
+          kpis: ["[PLANNED] Monthly hybrid retention — hybrid this month AND last month","[PLANNED] Hybrid → artist-only reversion rate","[PLANNED] Avg # of months a user stays hybrid","[PLANNED] Hybrids in advisory group, hybrid-to-hybrid referrals"],
+          goals: ["Understand whether hybrid behavior is sticky or one-off","Identify natural cross-artist champions","Leverage for advisory and partnership programs"] }
+      ]}
+    ]
+  }
+};
+
+let journey = 'artist';
+let view = 'touchpoints';
+
+function switchJourney(j, el) {
+  journey = j;
+  document.querySelectorAll('#journey-tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function switchView(v, el) {
+  view = v;
+  document.querySelectorAll('#view-tabs .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function parseBadge(text) {
+  if (text.startsWith('[LIVE]')) return ['b-live','Live', text.replace('[LIVE]','').trim()];
+  if (text.startsWith('[IN PROGRESS]')) return ['b-progress','In progress', text.replace('[IN PROGRESS]','').trim()];
+  if (text.startsWith('[PLANNED]')) return ['b-planned','Planned', text.replace('[PLANNED]','').trim()];
+  if (text.startsWith('[PROPOSED]')) return ['b-proposed','Proposed', text.replace('[PROPOSED]','').trim()];
+  if (text.startsWith('[GAP]')) return ['b-gap','Gap', text.replace('[GAP]','').trim()];
+  if (text.startsWith('[OPEN QUESTION]')) return ['b-question','Open question', text.replace('[OPEN QUESTION]','').trim()];
+  if (text.startsWith('[NEEDED NOW]')) return ['b-needed','Needed now', text.replace('[NEEDED NOW]','').trim()];
+  return [null, null, text];
+}
+
+function renderItems(items, isPain) {
+  return items.map(item => {
+    if (isPain) {
+      const isNeeded = item.includes('[NEEDED NOW]');
+      const txt = item.replace('[NEEDED NOW]','').trim();
+      return `<div class="item">${isNeeded ? `<span class="badge b-needed">Needed now</span>` : ''}<span>${txt}</span></div>`;
+    }
+    const [cls, label, txt] = parseBadge(item);
+    return `<div class="item">${cls ? `<span class="badge ${cls}">${label}</span>` : ''}<span>${txt}</span></div>`;
+  }).join('');
+}
+
+function render() {
+  const data = DATA[journey];
+  let html = '';
+  data.phases.forEach(phase => {
+    const cards = phase.channels.map(ch => {
+      let items = [];
+      if (view === 'touchpoints') items = ch.touchpoints;
+      else if (view === 'pain') items = ch.pain;
+      else if (view === 'projects') items = ch.projects;
+      else if (view === 'kpis') items = ch.kpis;
+      else if (view === 'goals') items = ch.goals;
+      if (!items || items.length === 0) return '';
+      return `<div class="card">
+        <div class="card-channel">${ch.name}</div>
+        <div class="items ${view === 'pain' ? 'pain' : ''}">${renderItems(items, view === 'pain')}</div>
+      </div>`;
+    }).join('');
+    if (!cards.trim()) return;
+    html += `<div class="phase-block">
+      <div class="phase-header">${phase.name}</div>
+      <div class="cards">${cards}</div>
+    </div>`;
+  });
+  document.getElementById('content').innerHTML = html || '<div class="empty">No items to show.</div>';
+}
+
+render();
+</script>
+</body>
+</html>
